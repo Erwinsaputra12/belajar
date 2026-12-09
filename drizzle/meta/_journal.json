@@ -15,6 +15,13 @@
       "when": 1796200461136,
       "tag": "0001_white_roulette",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796794892357,
+      "tag": "0002_lumpy_doorman",
+      "breakpoints": true
     }
   ]
 }

@@ -10,3 +10,14 @@ export const users = mysqlTable("users", {
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
 });
+
+export const sessions = mysqlTable("sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  token: varchar("token", { length: 255 }).notNull(),
+  userId: int("user_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at")
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
