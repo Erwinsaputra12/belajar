@@ -4,9 +4,18 @@ import {
   getCurrentUser,
   InvalidCredentialsError,
   loginUser,
+  logoutUser,
   registerUser,
   UnauthorizedError,
 } from "../services/users-service";
+
+function extractBearerToken(authorization?: string): string | null {
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    return null;
+  }
+  const token = authorization.slice("Bearer ".length).trim();
+  return token || null;
+}
 
 export const usersRoutes = new Elysia({ prefix: "/api/users" })
   .post(
@@ -53,15 +62,7 @@ export const usersRoutes = new Elysia({ prefix: "/api/users" })
     }
   )
   .get("/current", async ({ headers, set }) => {
-    const authorization = headers.authorization;
-
-    if (!authorization || !authorization.startsWith("Bearer ")) {
-      set.status = 401;
-      return { error: "Unauthorized" };
-    }
-
-    const token = authorization.slice("Bearer ".length).trim();
-
+    const token = extractBearerToken(headers.authorization);
     if (!token) {
       set.status = 401;
       return { error: "Unauthorized" };
@@ -70,6 +71,24 @@ export const usersRoutes = new Elysia({ prefix: "/api/users" })
     try {
       const user = await getCurrentUser(token);
       return { data: user };
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        set.status = 401;
+        return { error: error.message };
+      }
+      throw error;
+    }
+  })
+  .delete("/logout", async ({ headers, set }) => {
+    const token = extractBearerToken(headers.authorization);
+    if (!token) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    try {
+      await logoutUser(token);
+      return { data: "OK" };
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         set.status = 401;

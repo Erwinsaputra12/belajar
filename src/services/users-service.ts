@@ -125,3 +125,20 @@ export async function getCurrentUser(token: string): Promise<CurrentUser> {
 
   return user;
 }
+
+/**
+ * Menghapus session berdasarkan token untuk logout user.
+ */
+export async function logoutUser(token: string): Promise<void> {
+  const [session] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.token, token))
+    .limit(1);
+
+  if (!session) {
+    throw new UnauthorizedError();
+  }
+
+  await db.delete(sessions).where(eq(sessions.id, session.id));
+}
